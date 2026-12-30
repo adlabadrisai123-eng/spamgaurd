@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: spamguard-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    plan: starter
+    envVars:
+      - key: SPAM_GUARD_ENV
+        value: production
+      - key: SPAM_GUARD_SECRET
+        generateValue: true
+      - key: SPAM_GUARD_TOKEN_KEY
+        generateValue: true
+      - key: SPAM_GUARD_DATABASE_URL
+        value: sqlite:///./data/spam_guard.db
+      - key: SPAM_GUARD_ALLOWED_ORIGINS
+        value: https://spamguard-frontend.onrender.com
+      - key: SPAM_GUARD_FRONTEND_URL
+        value: https://spamguard-frontend.onrender.com
+      - key: SPAM_GUARD_EMAIL_MONITORING
+        value: false
+    disk:
+      name: spamguard-data
+      mountPath: /app/data
+      sizeGB: 1
+
+  - type: web
+    name: spamguard-frontend
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://spamguard-backend.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

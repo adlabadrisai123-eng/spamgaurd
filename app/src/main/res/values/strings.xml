@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SpamGuard</string>
+    <string name="channel_name">Spam alerts</string>
+    <string name="channel_description">Alerts for messages classified as possible spam</string>
+</resources>
